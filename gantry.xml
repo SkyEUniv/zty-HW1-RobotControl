@@ -1,0 +1,75 @@
+<mujoco model="Force tracing gantry">
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic"/>
+  <visual>
+    <global offwidth="1280" offheight="960" azimuth="115" elevation="-32"/>
+    <quality shadowsize="2048" offsamples="4"/>
+    <headlight ambient=".52 .52 .52" diffuse=".56 .56 .56" specular=".2 .2 .2"/>
+    <map znear=".01" zfar="12"/>
+  </visual>
+  <statistic center="0 0 .055" extent=".65"/>
+  <default>
+    <geom type="box" contype="0" conaffinity="0" material="steel"/>
+    <joint type="slide" limited="true"/>
+    <motor ctrllimited="true" ctrlrange="-60 60"/>
+  </default>
+  <asset>
+    <material name="ink" rgba=".085 .15 .23 1"/>
+    <material name="steel" rgba=".52 .65 .75 1" specular=".42"/>
+    <material name="white" rgba=".83 .89 .93 1"/>
+    <material name="blue" rgba=".06 .33 .62 1"/>
+    <material name="orange" rgba="1 .42 .06 1"/>
+    <material name="pad" rgba=".97 .97 .94 1" specular=".08"/>
+    <material name="teal" rgba=".02 .60 .53 1"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1=".12 .18 .24" rgb2=".13 .19 .25" width="256" height="256"/>
+    <material name="floor" texture="grid" texrepeat="12 12" texuniform="true"/>
+  </asset>
+  <worldbody>
+    <light pos=".1 -.2 .9" dir="-.1 .2 -1" diffuse=".54 .54 .54" directional="true"/>
+    <geom type="plane" pos="0 0 -.051" size="2 2 .1" material="floor"/>
+    <geom pos="0 0 -.033" size=".239 .211 .017" material="ink"/>
+    <geom pos="0 0 -.017" size=".235 .208 .004" material="steel"/>
+    <geom pos="0 -.212 -.034" size=".135 .001 .002" material="teal"/>
+    <geom pos="-.205 0 -.006" size=".022 .202 .01" material="ink"/>
+    <geom pos=".205 0 -.006" size=".022 .202 .01" material="ink"/>
+    <geom pos="-.205 0 .006" size=".009 .191 .005"/>
+    <geom pos=".205 0 .006" size=".009 .191 .005"/>
+    <body name="table" mocap="true">
+      <geom name="surface" pos="0 0 -.006" size=".173 .173 .006" material="pad"
+            contype="1" conaffinity="1" condim="3" friction=".08 .005 .0001" solref=".020 1" solimp=".50 .50 .001"/>
+      <site name="center" type="cylinder" size=".002 .0001" rgba=".35 .45 .55 1"/>
+      <!-- 静态参考圆由 Python 添加，虚线只作标记，不参与碰撞。 -->
+    </body>
+    <body name="bridge">
+      <joint name="y" axis="0 1 0" range="-.155 .155"/>
+      <inertial pos="0 0 .1" mass="1.0" diaginertia=".02 .02 .02"/>
+      <geom pos="-.205 0 .095" size=".015 .019 .084" material="white"/>
+      <geom pos=".205 0 .095" size=".015 .019 .084" material="white"/>
+      <geom pos="-.205 0 .022" size=".024 .033 .013" material="blue"/>
+      <geom pos=".205 0 .022" size=".024 .033 .013" material="blue"/>
+      <geom pos="0 0 .17" size=".223 .015 .018" material="blue"/>
+      <geom pos="0 -.015 .17" size=".2 .003 .004"/>
+      <geom pos="0 0 .19" size=".196 .005 .003"/>
+      <body name="carriage">
+        <joint name="x" axis="1 0 0" range="-.155 .155"/>
+        <inertial pos="0 0 .15" mass=".50" diaginertia=".002 .002 .002"/>
+        <geom pos="0 0 .17" size=".031 .022 .025" material="white"/>
+        <geom pos="0 -.033 .154" size=".028 .012 .04" material="ink"/>
+        <geom pos="0 -.049 .137" size=".022 .013 .023" material="blue"/>
+        <body name="probe" pos="0 -.05 0">
+          <joint name="z" axis="0 0 1" range="-.02 .07"/>
+          <inertial pos="0 0 .082" mass=".5" diaginertia=".001 .001 .0001"/>
+          <geom type="cylinder" size=".009 .095" pos="0 0 .116"/>
+          <geom type="cylinder" size=".014 .026" pos="0 0 .056" material="orange"/>
+          <geom type="cylinder" size=".012 .012" pos="0 0 .022" material="ink"/>
+          <geom type="cylinder" size=".006 .005" pos="0 0 .012" material="orange"/>
+          <geom name="ball" type="sphere" size=".005" pos="0 0 .005" material="orange"
+                contype="1" conaffinity="1" condim="3" friction=".08 .005 .0001" solref=".020 1" solimp=".50 .50 .001"/>
+          <site name="tip" pos="0 0 0" size=".0001" rgba="1 1 1 0"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor joint="y"/><motor joint="x"/><motor joint="z"/>
+  </actuator>
+</mujoco>
